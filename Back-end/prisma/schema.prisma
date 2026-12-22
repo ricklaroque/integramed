@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Paciente {
+  id_paciente Int      @id @default(autoincrement())
+  nome        String   @db.VarChar(100)
+  data_nasc   DateTime
+  cpf         String   @db.VarChar(11) @unique
+  genero      String   @db.VarChar(10)
+  endereco    String   @db.VarChar(100)
+  telefone    String   @db.VarChar(15)
+  email       String   @db.VarChar(100) @unique
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  
+  prontuario  Prontuario?
+  consultas   Consulta[]
+  usuario     Usuario?
+}
+
+model Medico {
+  id_medico     Int      @id @default(autoincrement())
+  nome          String   @db.VarChar(100)
+  crm           String   @db.VarChar(15) @unique
+  especialidade String   @db.VarChar(50)
+  contato       String   @db.VarChar(30)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  
+  hospital_id   Int?
+  hospital      Hospital? @relation(fields: [hospital_id], references: [id_hospital], onDelete: SetNull)
+
+  consultas     Consulta[] 
+  usuario       Usuario?
+}
+
+model Hospital {
+  id_hospital Int      @id @default(autoincrement())
+  nome        String   @db.VarChar(100)
+  CNPJ        String   @db.VarChar(14) @unique
+  endereco    String   @db.VarChar(100)
+  contato     String   @db.VarChar(30)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  medicos     Medico[]
+  usuarios    Usuario[]
+}
+
+model Prontuario {
+  id_prontuario      Int      @id @default(autoincrement())
+  data_abertura      DateTime @default(now())
+  observacoes_gerais String?  @db.VarChar(500)
+  updated_at         DateTime @updatedAt
+ 
+  id_paciente        Int      @unique
+  paciente           Paciente @relation(fields: [id_paciente], references: [id_paciente], onDelete: Cascade)
+}
+
+model Consulta {
+  id_consulta   Int      @id @default(autoincrement())
+  data_consulta DateTime
+  motivo        String   @db.VarChar(255)
+  diagnostico   String?  @db.VarChar(255)
+  receita       String?  @db.VarChar(255)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  id_paciente   Int
+  paciente      Paciente @relation(fields: [id_paciente], references: [id_paciente], onDelete: Cascade)
+
+  id_medico     Int
+  medico        Medico   @relation(fields: [id_medico], references: [id_medico], onDelete: Cascade)
+
+  exames        Exame[]
+
+  @@index([id_paciente, data_consulta])
+  @@index([id_medico, data_consulta])
+}
+
+model Exame {
+  id_exame      Int      @id @default(autoincrement())
+  tipo_exame    String   @db.VarChar(100)
+  resultado     String   @db.VarChar(255)
+  data_exame    DateTime @default(now())
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  id_consulta   Int
+  consulta      Consulta @relation(fields: [id_consulta], references: [id_consulta], onDelete: Cascade)
+}
+
+model Usuario {
+  id_usuario    Int          @id @default(autoincrement())
+  username      String       @db.VarChar(50) @unique
+  password      String       @db.VarChar(255)
+  nome          String       @db.VarChar(100)
+  contato       String?      @db.VarChar(30)
+  tipo          TipoUsuario
+  created_at    DateTime     @default(now())
+  updated_at    DateTime     @updatedAt
+
+  hospital_id   Int?
+  hospital      Hospital?    @relation(fields: [hospital_id], references: [id_hospital], onDelete: SetNull)
+
+  medico_id     Int?         @unique
+  medico        Medico?      @relation(fields: [medico_id], references: [id_medico], onDelete: SetNull)
+
+  paciente_id   Int?         @unique
+  paciente      Paciente?    @relation(fields: [paciente_id], references: [id_paciente], onDelete: SetNull)
+}
+
+enum TipoUsuario {
+  MEDICO
+  PACIENTE
+  RECEPCIONISTA
+}

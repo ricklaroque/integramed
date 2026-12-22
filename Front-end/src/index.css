@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #0f766e; /* teal-700 */
+  --brand-600: #158f85;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background-color: white;
+  color: rgb(30 41 59 / 1); /* slate-800 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* sombra do card do mock */
+.elevated {
+  box-shadow: 0 4px 16px 0 rgba(0,0,0,0.12), 0 0 0 2px rgba(0,0,0,0.08) inset;
+}
+
+/* Remover setas dos inputs do tipo number */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Remover setas dos selects desabilitados */
+select:disabled {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+  padding-right: 0.75rem;
+}
